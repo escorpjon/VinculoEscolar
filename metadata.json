@@ -1,0 +1,6 @@
+{
+  "name": "VínculoEscolar",
+  "description": "Plataforma nacional multi-colegio de alerta temprana escolar, control de asistencia por QR y comunicación segura para representantes en Venezuela.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

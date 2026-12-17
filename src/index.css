@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --ve-bg: #F8FAFC;
+    --ve-surface: #FFFFFF;
+    --ve-surface-alt: #F1F5F9;
+    --ve-border: #E2E8F0;
+    --ve-text: #0F172A;
+    --ve-text-muted: #475569;
+    --ve-primary: #1A3A6B;
+    --ve-primary-hover: #2E5FA3;
+    --ve-accent: #D97706;
+    --ve-success: #16A34A;
+    --ve-danger: #DC2626;
+  }
+
+  html.theme-institucional {
+    --ve-bg: #F4F6FA;
+    --ve-surface: #FFFFFF;
+    --ve-surface-alt: #EAEFF7;
+    --ve-border: #D5DFEE;
+    --ve-text: #102442;
+    --ve-text-muted: #465B7A;
+    --ve-primary: #1A3A6B;
+    --ve-primary-hover: #244D8C;
+  }
+
+  html.theme-alto_contraste {
+    --ve-bg: #FFFFFF;
+    --ve-surface: #FFFFFF;
+    --ve-surface-alt: #F3F4F6;
+    --ve-border: #1E293B;
+    --ve-text: #000000;
+    --ve-text-muted: #1E293B;
+    --ve-primary: #0F2952;
+    --ve-primary-hover: #1A3A6B;
+  }
+
+  html.dark {
+    --ve-bg: #0B1120;
+    --ve-surface: #131C31;
+    --ve-surface-alt: #1C2742;
+    --ve-border: #253354;
+    --ve-text: #F8FAFC;
+    --ve-text-muted: #94A3B8;
+    --ve-primary: #3B82F6;
+    --ve-primary-hover: #60A5FA;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--ve-bg);
+    color: var(--ve-text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

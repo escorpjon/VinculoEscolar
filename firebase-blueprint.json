@@ -1,0 +1,614 @@
+{
+  "entities": {
+    "SuperAdmin": {
+      "title": "SuperAdmin",
+      "description": "Identificador de superadministrador de plataforma nacional.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado y preferencias multimedia/tema del usuario autenticado.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "preferredRole": {
+          "type": "string",
+          "enum": ["super_admin", "directivo", "secretaria", "enfermeria", "orientador", "profesor", "portero", "representante"]
+        },
+        "activeSchoolId": { "type": "string", "maxLength": 128 },
+        "cedula": { "type": "string", "maxLength": 25 },
+        "whatsappPhone": { "type": "string", "maxLength": 25 },
+        "themePreference": { "type": "string", "enum": ["claro", "oscuro", "institucional", "alto_contraste"] },
+        "soundEnabled": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "pinHash": { "type": "string", "maxLength": 128 },
+        "lopnnaAcceptedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "preferredRole", "themePreference", "soundEnabled", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "SchoolDirectoryEntry": {
+      "title": "SchoolDirectoryEntry",
+      "description": "Entrada mínima pública para ubicar un plantel por código sin exponer datos personales.",
+      "type": "object",
+      "properties": {
+        "schoolCode": { "type": "string", "minLength": 3, "maxLength": 30, "pattern": "^[A-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolName": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "stateVe": { "type": "string", "maxLength": 60 },
+        "allowSelfRegister": { "type": "boolean" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["schoolCode", "schoolId", "schoolName", "stateVe", "allowSelfRegister", "active"]
+    },
+    "ParentLink": {
+      "title": "ParentLink",
+      "description": "Vínculo autorizado entre un representante legal y un alumno en cualquier plantel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolName": { "type": "string", "maxLength": 180 },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "gradeSection": { "type": "string", "maxLength": 60 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "parentEmail": { "type": "string", "format": "email", "maxLength": 150 },
+        "parentName": { "type": "string", "maxLength": 150 },
+        "parentPhone": { "type": "string", "maxLength": 25 },
+        "relationship": { "type": "string", "enum": ["padre", "madre", "tutor_legal", "familiar_autorizado"] },
+        "isPrimary": { "type": "boolean" },
+        "canPickup": { "type": "boolean" },
+        "receivesAlerts": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pendiente", "activo", "rechazado"] },
+        "requestedLinkCode": { "type": "string", "maxLength": 32 },
+        "legalDocNote": { "type": "string", "maxLength": 300 },
+        "approvedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "schoolName", "studentId", "studentName", "parentEmail", "parentName", "relationship", "isPrimary", "canPickup", "receivesAlerts", "status", "createdAt", "updatedAt"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Institución educativa aislada por tenant con su configuración operativa.",
+      "type": "object",
+      "properties": {
+        "schoolCode": { "type": "string", "minLength": 3, "maxLength": 30, "pattern": "^[A-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "rif": { "type": "string", "maxLength": 25 },
+        "level": { "type": "string", "enum": ["preescolar", "primaria", "media", "integral", "guarderia", "transporte"] },
+        "stateVe": { "type": "string", "maxLength": 60 },
+        "municipality": { "type": "string", "maxLength": 80 },
+        "whatsapp": { "type": "string", "maxLength": 25 },
+        "email": { "type": "string", "maxLength": 150 },
+        "primaryColor": { "type": "string", "maxLength": 12 },
+        "secondaryColor": { "type": "string", "maxLength": 12 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "incidentModuleEnabled": { "type": "boolean" },
+        "medicalModuleEnabled": { "type": "boolean" },
+        "gradesPhase": { "type": "number" },
+        "globalToleranceMinutes": { "type": "number" },
+        "whatsappEscalationMinutes": { "type": "number" },
+        "notifyMorosoOnEntry": { "type": "boolean" },
+        "allowSelfRegisterParents": { "type": "boolean" },
+        "porteroQrUnknownRule": { "type": "string", "enum": ["bloquear", "permitir_con_incidencia", "permitir_manual"] },
+        "porteroRestRule": { "type": "string", "enum": ["bloquear", "alerta", "permitir"] },
+        "porteroOutOfScheduleRule": { "type": "string", "enum": ["bloquear", "alerta", "permitir"] },
+        "porteroKioskMode": { "type": "boolean" },
+        "porteroAutoResetSec": { "type": "number" },
+        "porteroSound": { "type": "boolean" },
+        "backupDailyTimeHHMM": { "type": "string", "maxLength": 5 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolCode", "name", "level", "stateVe", "ownerUid", "incidentModuleEnabled", "medicalModuleEnabled", "gradesPhase", "globalToleranceMinutes", "whatsappEscalationMinutes", "active", "createdAt", "updatedAt"]
+    },
+    "SchoolMember": {
+      "title": "SchoolMember",
+      "description": "Personal institucional autorizado dentro de un plantel específico.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "role": { "type": "string", "enum": ["directivo", "secretaria", "enfermeria", "orientador", "profesor", "portero"] },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "whatsappPhone": { "type": "string", "maxLength": 25 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "schoolId", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Salon": {
+      "title": "Salon",
+      "description": "Salón o sección académica (grado, letra, turno y aula base).",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "period": { "type": "string", "maxLength": 30 },
+        "grade": { "type": "string", "maxLength": 60 },
+        "section": { "type": "string", "maxLength": 12 },
+        "shift": { "type": "string", "enum": ["manana", "tarde", "noche", "sabatino", "especial"] },
+        "classroomName": { "type": "string", "maxLength": 80 },
+        "guideTeacherName": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "period", "grade", "section", "shift", "classroomName", "active", "createdAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Materia configurable con color propio por institución.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "shortCode": { "type": "string", "maxLength": 16 },
+        "colorHex": { "type": "string", "maxLength": 12 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "name", "shortCode", "colorHex", "active", "createdAt"]
+    },
+    "ScheduleBlock": {
+      "title": "ScheduleBlock",
+      "description": "Bloque horario flexible en formato HH:MM.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "salonId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "subjectColor": { "type": "string", "maxLength": 12 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "classroomName": { "type": "string", "maxLength": 80 },
+        "dayOfWeek": { "type": "number" },
+        "startHHMM": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "endHHMM": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "salonId", "subjectName", "subjectColor", "teacherName", "classroomName", "dayOfWeek", "startHHMM", "endHHMM", "active", "createdAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Expediente del alumno (nunca usa app). Incluye histórico y control QR.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cedulaEscolar": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "salonId": { "type": "string", "maxLength": 128 },
+        "gradeLabel": { "type": "string", "maxLength": 60 },
+        "sectionLabel": { "type": "string", "maxLength": 12 },
+        "shift": { "type": "string", "enum": ["manana", "tarde", "noche", "sabatino", "especial"] },
+        "qrSecretSeed": { "type": "string", "maxLength": 80 },
+        "qrVersion": { "type": "number" },
+        "linkCode": { "type": "string", "maxLength": 24 },
+        "academicStatus": { "type": "string", "enum": ["activo", "reposo", "suspendido", "historico"] },
+        "financialStatus": { "type": "string", "enum": ["solvente", "pendiente", "moroso"] },
+        "attendanceRate": { "type": "number" },
+        "conductScore": { "type": "number" },
+        "exitDate": { "type": "string", "maxLength": 20 },
+        "exitReason": { "type": "string", "maxLength": 160 },
+        "exitDestination": { "type": "string", "maxLength": 160 },
+        "imageConsent": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "authorizedParentUids": { "type": "array" },
+        "authorizedParentEmails": { "type": "array" },
+        "sectionHistory": { "type": "array" },
+        "extracurriculars": { "type": "array" },
+        "extracurricularVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "cedulaEscolar", "firstName", "lastName", "salonId", "gradeLabel", "sectionLabel", "shift", "qrSecretSeed", "qrVersion", "linkCode", "academicStatus", "financialStatus", "imageConsent", "isDemo", "authorizedParentUids", "authorizedParentEmails", "createdAt", "updatedAt"]
+    },
+    "MedicalSheet": {
+      "title": "MedicalSheet",
+      "description": "Ficha médica de emergencia en 1 toque, estrictamente restringida.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bloodType": { "type": "string", "maxLength": 10 },
+        "allergies": { "type": "array" },
+        "conditions": { "type": "array" },
+        "medications": { "type": "array" },
+        "pediatricianName": { "type": "string", "maxLength": 120 },
+        "pediatricianPhone": { "type": "string", "maxLength": 25 },
+        "insuranceName": { "type": "string", "maxLength": 120 },
+        "policyNumber": { "type": "string", "maxLength": 60 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 25 },
+        "allowFirstAid": { "type": "boolean" },
+        "allowHospitalTransfer": { "type": "boolean" },
+        "preferredClinic": { "type": "string", "maxLength": 150 },
+        "visibleToTeachers": { "type": "boolean" },
+        "authorizedParentUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "studentId", "bloodType", "allergies", "conditions", "medications", "allowFirstAid", "allowHospitalTransfer", "visibleToTeachers", "authorizedParentUids", "updatedAt"]
+    },
+    "IncidentCategory": {
+      "title": "IncidentCategory",
+      "description": "Categoría configurable del motor de alertas tempranas (52 predefinidas en 6 grupos).",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "group": { "type": "string", "enum": ["medico", "retiro", "asistencia", "conducta_academico", "suspension", "otro"] },
+        "code": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "order": { "type": "number" },
+        "notifyParent": { "type": "boolean" },
+        "channels": { "type": "array" },
+        "soundLevel": { "type": "string", "enum": ["silencioso", "normal", "fuerte"] },
+        "requiresAck": { "type": "boolean" },
+        "escalationMinutes": { "type": "number" },
+        "internalRoles": { "type": "array" },
+        "template": { "type": "string", "maxLength": 500 },
+        "showInDossier": { "type": "boolean" },
+        "includeInReports": { "type": "boolean" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["schoolId", "group", "code", "name", "order", "notifyParent", "channels", "soundLevel", "requiresAck", "escalationMinutes", "internalRoles", "template", "showInDossier", "includeInReports", "active"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Registro de entrada, salida o asistencia en bloque de clase (HH:MM sin segundos).",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "salonId": { "type": "string", "maxLength": 128 },
+        "dateYYYYMMDD": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeHHMM": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "eventType": { "type": "string", "enum": ["entrada_plantel", "salida_plantel", "presente_clase", "ausente_clase", "llegada_tarde", "salida_anticipada", "justificado"] },
+        "source": { "type": "string", "enum": ["portero_qr", "portero_manual", "profesor_qr", "profesor_checklist", "profesor_masivo", "sistema"] },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "observation": { "type": "string", "maxLength": 300 },
+        "offlineClientUuid": { "type": "string", "maxLength": 80 },
+        "authorizedParentUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "studentId", "studentName", "salonId", "dateYYYYMMDD", "timeHHMM", "eventType", "source", "recordedByUid", "recordedByName", "offlineClientUuid", "authorizedParentUids", "createdAt"]
+    },
+    "AlertIncident": {
+      "title": "AlertIncident",
+      "description": "Alerta temprana o incidente con confirmación de lectura y escalamiento a 3 min.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "gradeSection": { "type": "string", "maxLength": 60 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 120 },
+        "group": { "type": "string", "enum": ["medico", "retiro", "asistencia", "conducta_academico", "suspension", "otro"] },
+        "reportedByUid": { "type": "string", "maxLength": 128 },
+        "reportedByName": { "type": "string", "maxLength": 120 },
+        "reportedByRole": { "type": "string", "maxLength": 40 },
+        "classroomName": { "type": "string", "maxLength": 80 },
+        "timeHHMM": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "dateYYYYMMDD": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "description": { "type": "string", "maxLength": 600 },
+        "soundLevel": { "type": "string", "enum": ["silencioso", "normal", "fuerte"] },
+        "requiresAck": { "type": "boolean" },
+        "notifyParent": { "type": "boolean" },
+        "ackByUid": { "type": "string", "maxLength": 128 },
+        "ackByName": { "type": "string", "maxLength": 120 },
+        "ackAt": { "type": "string", "format": "date-time" },
+        "escalatedAt": { "type": "string", "format": "date-time" },
+        "whatsappFallbackUrl": { "type": "string", "maxLength": 900 },
+        "status": { "type": "string", "enum": ["abierta", "en_atencion", "resuelta", "escalada"] },
+        "medicalSnapshotShown": { "type": "boolean" },
+        "offlineClientUuid": { "type": "string", "maxLength": 80 },
+        "authorizedParentUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "studentId", "studentName", "categoryId", "categoryName", "group", "reportedByUid", "reportedByName", "timeHHMM", "dateYYYYMMDD", "description", "soundLevel", "requiresAck", "notifyParent", "status", "offlineClientUuid", "authorizedParentUids", "createdAt", "updatedAt"]
+    },
+    "PickupAuthorization": {
+      "title": "PickupAuthorization",
+      "description": "Autorización QR temporal de un solo uso para retiro seguro.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 20, "pattern": "^[A-Z0-9\\-]+$" },
+        "authorizedPersonName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "authorizedPersonCedula": { "type": "string", "maxLength": 25 },
+        "relationship": { "type": "string", "maxLength": 60 },
+        "reason": { "type": "string", "maxLength": 200 },
+        "validDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["activa", "usada", "expirada", "cancelada"] },
+        "usedAt": { "type": "string", "format": "date-time" },
+        "validatedByUid": { "type": "string", "maxLength": 128 },
+        "authorizedParentUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "studentId", "studentName", "parentUid", "parentName", "code", "authorizedPersonName", "authorizedPersonCedula", "relationship", "status", "authorizedParentUids", "createdAt"]
+    },
+    "JustificationTolerance": {
+      "title": "JustificationTolerance",
+      "description": "Justificación de ausencia o tolerancia recurrente de llegada tarde aprobada.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["justificacion_ausencia", "tolerancia_llegada_tarde", "reposo_medico"] },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "dateFrom": { "type": "string", "maxLength": 20 },
+        "dateTo": { "type": "string", "maxLength": 20 },
+        "toleranceMinutes": { "type": "number" },
+        "suppressParentAlert": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pendiente", "aprobada", "rechazada"] },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "authorizedParentUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "studentId", "studentName", "parentUid", "parentName", "type", "reason", "dateFrom", "dateTo", "toleranceMinutes", "suppressParentAlert", "status", "authorizedParentUids", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Estado de cuenta administrativo (nunca bloquea la entrada del alumno).",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "concept": { "type": "string", "maxLength": 120 },
+        "monthYYYYMM": { "type": "string", "maxLength": 10 },
+        "amountUsd": { "type": "number" },
+        "amountBs": { "type": "number" },
+        "bcvRate": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "paidDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["pendiente", "pagado", "vencido", "exonerado"] },
+        "method": { "type": "string", "maxLength": 60 },
+        "reference": { "type": "string", "maxLength": 80 },
+        "authorizedParentUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "studentId", "studentName", "concept", "monthYYYYMM", "amountUsd", "dueDate", "status", "authorizedParentUids", "createdAt", "updatedAt"]
+    },
+    "AnnouncementEvent": {
+      "title": "AnnouncementEvent",
+      "description": "Avisos institucionales, eventos de calendario y entregas de boletines.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 1200 },
+        "kind": { "type": "string", "enum": ["aviso", "evento", "boletin", "emergencia_general"] },
+        "scope": { "type": "string", "enum": ["todo_colegio", "salon"] },
+        "salonId": { "type": "string", "maxLength": 128 },
+        "eventDate": { "type": "string", "maxLength": 20 },
+        "eventTimeHHMM": { "type": "string", "maxLength": 5 },
+        "requiresAck": { "type": "boolean" },
+        "ackUids": { "type": "array" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "title", "body", "kind", "scope", "requiresAck", "ackUids", "createdByUid", "createdByName", "createdAt"]
+    },
+    "OperationLog": {
+      "title": "OperationLog",
+      "description": "Mapeos de Excel, respaldos y registros de auditoría de acciones críticas.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["mapeo_excel", "respaldo", "auditoria", "solicitud_horario"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "maxLength": 40 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "metadata": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "kind", "title", "status", "summary", "actorUid", "actorName", "createdAt"]
+    },
+    "ParentSchoolAccess": {
+      "title": "ParentSchoolAccess",
+      "description": "Permiso verificado de un representante para leer avisos y horarios de un colegio.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "parentUid", "active", "createdAt"]
+    },
+    "GradeRecord": {
+      "title": "GradeRecord",
+      "description": "Calificación y observación por materia, lapso y escala (01-20 o literal A-E).",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "salonId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "lapso": { "type": "string", "enum": ["1er Lapso", "2do Lapso", "3er Lapso", "Final"] },
+        "evalTitle": { "type": "string", "maxLength": 120 },
+        "scaleType": { "type": "string", "enum": ["numerica_20", "literal_ae"] },
+        "numericScore": { "type": "number" },
+        "literalScore": { "type": "string", "enum": ["A", "B", "C", "D", "E"] },
+        "observation": { "type": "string", "maxLength": 400 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "dateYYYYMMDD": { "type": "string", "maxLength": 10 },
+        "authorizedParentUids": { "type": "array", "maxItems": 6 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "studentId", "studentName", "salonId", "subjectName", "lapso", "evalTitle", "scaleType", "recordedByUid", "recordedByName", "dateYYYYMMDD", "authorizedParentUids", "createdAt", "updatedAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Pre-autorización de personal (profesor, portero, enfermería, secretaría) por correo Gmail.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolCode": { "type": "string", "maxLength": 30 },
+        "schoolName": { "type": "string", "maxLength": 180 },
+        "staffEmail": { "type": "string", "format": "email", "maxLength": 150 },
+        "displayName": { "type": "string", "maxLength": 140 },
+        "role": { "type": "string", "enum": ["directivo", "secretaria", "enfermeria", "orientador", "profesor", "portero"] },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["pendiente", "aceptada", "revocada"] },
+        "invitedByUid": { "type": "string", "maxLength": 128 },
+        "acceptedUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "schoolCode", "schoolName", "staffEmail", "displayName", "role", "status", "invitedByUid", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Ticket de soporte técnico o contacto enviado por directivos, docentes o representantes.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderEmail": { "type": "string", "format": "email", "maxLength": 150 },
+        "senderName": { "type": "string", "maxLength": 140 },
+        "roleContext": { "type": "string", "maxLength": 60 },
+        "schoolCode": { "type": "string", "maxLength": 30 },
+        "category": { "type": "string", "enum": ["tecnico", "vinculo_familiar", "plantel", "sugerencia", "legal_lopnna"] },
+        "subject": { "type": "string", "maxLength": 150 },
+        "message": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["abierto", "en_revision", "resuelto"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderEmail", "senderName", "category", "subject", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/superAdmins/{uid}": {
+      "schema": { "$ref": "#/entities/SuperAdmin" },
+      "description": "Superadministradores nacionales habilitados."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado y preferencias de tema/sonido del usuario autenticado."
+    },
+    "/schoolDirectory/{schoolCode}": {
+      "schema": { "$ref": "#/entities/SchoolDirectoryEntry" },
+      "description": "Índice mínimo por código de plantel para solicitud segura de vínculo familiar."
+    },
+    "/parentLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/ParentLink" },
+      "description": "Vínculos multi-colegio entre representantes y sus hijos aprobados o pendientes."
+    },
+    "/staffInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Invitaciones por correo para docentes, porteros y personal del plantel."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Consultas y tickets de soporte técnico enviados al equipo de VínculoEscolar."
+    },
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "Plantel escolar Multi-Tenant y configuración operativa."
+    },
+    "/schools/{schoolId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/SchoolMember" },
+      "description": "Personal autorizado del plantel (directivo, secretaria, enfermería, orientador, profesor, portero)."
+    },
+    "/schools/{schoolId}/parentAccess/{parentUid}": {
+      "schema": { "$ref": "#/entities/ParentSchoolAccess" },
+      "description": "Acceso de lectura de avisos y horarios del plantel para representantes aprobados."
+    },
+    "/schools/{schoolId}/salons/{salonId}": {
+      "schema": { "$ref": "#/entities/Salon" },
+      "description": "Salones, grados y secciones del plantel."
+    },
+    "/schools/{schoolId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Materias con colores personalizables."
+    },
+    "/schools/{schoolId}/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ScheduleBlock" },
+      "description": "Bloques horarios flexibles (HH:MM) por salón o alumno."
+    },
+    "/schools/{schoolId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Fichas de alumnos activos e históricos."
+    },
+    "/schools/{schoolId}/medicalSheets/{studentId}": {
+      "schema": { "$ref": "#/entities/MedicalSheet" },
+      "description": "Fichas médicas de emergencia aisladas por privacidad."
+    },
+    "/schools/{schoolId}/incidentCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/IncidentCategory" },
+      "description": "Catálogo configurable de 52 categorías de incidentes en 6 grupos."
+    },
+    "/schools/{schoolId}/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Eventos de entrada, salida y asistencia por materia."
+    },
+    "/schools/{schoolId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/AlertIncident" },
+      "description": "Alertas tempranas e incidentes con acuse de lectura y escalamiento."
+    },
+    "/schools/{schoolId}/grades/{gradeId}": {
+      "schema": { "$ref": "#/entities/GradeRecord" },
+      "description": "Calificaciones y boletines por lapso aislados por plantel y representante autorizado."
+    },
+    "/schools/{schoolId}/pickups/{pickupId}": {
+      "schema": { "$ref": "#/entities/PickupAuthorization" },
+      "description": "Autorizaciones QR temporales de un solo uso para retiro seguro."
+    },
+    "/schools/{schoolId}/justifications/{justId}": {
+      "schema": { "$ref": "#/entities/JustificationTolerance" },
+      "description": "Justificaciones de ausencia y tolerancias de llegada tarde."
+    },
+    "/schools/{schoolId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Control administrativo de pagos sin bloqueo físico en portería."
+    },
+    "/schools/{schoolId}/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/AnnouncementEvent" },
+      "description": "Avisos, eventos del calendario, emergencias generales y boletines."
+    },
+    "/schools/{schoolId}/operations/{opId}": {
+      "schema": { "$ref": "#/entities/OperationLog" },
+      "description": "Mapeos de Excel, respaldos, solicitudes de horario y auditoría."
+    }
+  }
+}
